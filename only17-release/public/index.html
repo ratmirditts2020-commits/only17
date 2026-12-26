@@ -27,7 +27,7 @@
   const $ = id => document.getElementById(id);
   const socket = io({ transports: ['websocket', 'polling'] });
   const colors = ['#d94a75','#347fd4','#169b78','#dc9b26'];
-  let quiz = null, role = null, pin = null, credential = null, state = null, lastQr = '', qrData = '';
+  let quiz = null, useDefaultQuiz = false, role = null, pin = null, credential = null, state = null, lastQr = '', qrData = '';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
   function emit(event,payload){return new Promise(resolve=>socket.emit(event,payload,resolve))}
@@ -86,20 +86,21 @@
   $('tab-join').onclick=()=>tab('join');$('tab-host').onclick=()=>tab('host');
   async function loadDefaultQuiz(){
     try{
-      const response=await fetch('/api/quiz',{cache:'no-store'});
+      const response=await fetch('/api/quiz-summary',{cache:'no-store'});
       if(!response.ok)return;
       const parsed=await response.json();
-      if(!Array.isArray(parsed.questions)||!parsed.questions.length)return;
-      quiz=parsed;
+      if(!Number.isInteger(parsed.questionCount)||parsed.questionCount<1)return;
+      quiz={title:parsed.title||'ONLY 17'};
+      useDefaultQuiz=true;
       $('file-title').textContent='✓ Оригинальная викторина ONLY 17';
-      $('file-hint').textContent=parsed.questions.length+' вопросов · Kahoot';
+      $('file-hint').textContent=parsed.questionCount+' вопросов · Kahoot';
       $('quiz-status').textContent='✓ Все оригинальные вопросы загружены. Викторина готова к запуску.';
       $('create-room').disabled=false;
     }catch(error){console.warn('Не удалось загрузить викторину по умолчанию:',error)}
   }
   loadDefaultQuiz();
-  $('quiz-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.questions)||!parsed.questions.length)throw new Error('В файле нет вопросов.');for(const [i,q] of parsed.questions.entries()){const a=q.answers||[];if(!q.text||a.length<2||a.length>4||!Number.isInteger(Number(q.correctIndex))||Number(q.correctIndex)<0||Number(q.correctIndex)>=a.length)throw new Error('Проверьте вопрос №'+(i+1)+': текст, ответы и correctIndex.')}quiz=parsed;$('file-title').textContent=file.name;$('file-hint').textContent=(parsed.title||'Викторина')+' · '+parsed.questions.length+' вопросов';$('quiz-status').textContent='✓ Викторина загружена и готова к запуску.';$('create-room').disabled=false}catch(err){quiz=null;$('quiz-status').textContent='Ошибка: '+err.message;$('create-room').disabled=true}});
-  $('create-room').onclick=async()=>{if(!quiz)return;const r=await emit('host:create',{quiz,title:quiz.title||'ONLY 17'});if(!r.ok)return toast(r.error);role='host';pin=r.pin;credential=r.hostToken;state=r.state;localStorage.setItem('only17.host',JSON.stringify({pin,token:credential}));lastQr='';render()};
+  $('quiz-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;useDefaultQuiz=false;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.questions)||!parsed.questions.length)throw new Error('В файле нет вопросов.');for(const [i,q] of parsed.questions.entries()){const a=q.answers||[];if(!q.text||a.length<2||a.length>4||!Number.isInteger(Number(q.correctIndex))||Number(q.correctIndex)<0||Number(q.correctIndex)>=a.length)throw new Error('Проверьте вопрос №'+(i+1)+': текст, ответы и correctIndex.')}quiz=parsed;$('file-title').textContent=file.name;$('file-hint').textContent=(parsed.title||'Викторина')+' · '+parsed.questions.length+' вопросов';$('quiz-status').textContent='✓ Викторина загружена и готова к запуску.';$('create-room').disabled=false}catch(err){quiz=null;$('quiz-status').textContent='Ошибка: '+err.message;$('create-room').disabled=true}});
+  $('create-room').onclick=async()=>{if(!quiz)return;const eventName=useDefaultQuiz?'host:create-default':'host:create';const payload=useDefaultQuiz?{}:{quiz,title:quiz.title||'ONLY 17'};const r=await emit(eventName,payload);if(!r.ok)return toast(r.error);role='host';pin=r.pin;credential=r.hostToken;state=r.state;localStorage.setItem('only17.host',JSON.stringify({pin,token:credential}));lastQr='';render()};
   $('join-form').addEventListener('submit',async e=>{e.preventDefault();const p=$('join-pin').value.trim();const name=$('join-name').value.trim();const saved=JSON.parse(localStorage.getItem('only17.player')||'null');const r=await emit('player:join',{pin:p,name,token:saved?.pin===p?saved.token:null});if(!r.ok)return toast(r.error);role='player';pin=p;credential=r.token;state=r.state;localStorage.setItem('only17.player',JSON.stringify({pin,name,token:credential}));render()});
   const queryPin=new URLSearchParams(location.search).get('pin');if(queryPin){tab('join');$('join-pin').value=queryPin.slice(0,6)}else tab('join');
   // restore host session after a reload even if Socket.IO's first connect happened before handlers finished
