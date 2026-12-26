@@ -7,8 +7,8 @@ services:
       PORT: 8080
       DATA_DIR: /data
       MAX_PLAYERS: 100
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     volumes:
       - only17-data:/data
     labels:
