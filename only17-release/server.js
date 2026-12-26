@@ -22,12 +22,12 @@ let saveQueue = Promise.resolve();
 app.disable('x-powered-by');
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'only17', rooms: rooms.size, uptime: Math.round(process.uptime()) }));
 app.get('/api/config', (_req, res) => res.json({ title: 'ONLY 17', maxPlayers }));
-app.get('/api/quiz', async (_req, res) => {
+app.get('/api/quiz-summary', async (_req, res) => {
   try {
     const imported = JSON.parse(await fs.readFile(path.join(root, 'data', 'quiz.json'), 'utf8'));
     const quiz = normalizeQuiz(imported);
     res.set('Cache-Control', 'no-store');
-    res.json(quiz);
+    res.json({ title: quiz.title, questionCount: quiz.questions.length });
   } catch (error) {
     res.status(404).json({ error: 'Оригинальная викторина пока недоступна.' });
   }
@@ -166,6 +166,16 @@ io.on('connection', socket => {
       rooms.set(pin, room); attachHost(socket, room); await persist();
       ack({ ok: true, pin, hostToken: room.hostToken, state: stateFor(room, { role: 'host' }) });
     } catch (e) { ack({ ok: false, error: e.message || 'Не удалось создать комнату.' }); }
+  });
+  onRequest('host:create-default', async (_payload = {}, ack = () => {}) => {
+    try {
+      const imported = JSON.parse(await fs.readFile(path.join(root, 'data', 'quiz.json'), 'utf8'));
+      const quiz = normalizeQuiz(imported);
+      const pin = makePin(new Set(rooms.keys()));
+      const room = { pin, title: quiz.title, hostToken: randomToken(), quiz, players: new Map(), status: 'lobby', resumeStatus: 'lobby', questionIndex: -1, endsAt: 0, durationMs: 0, pausedRemainingMs: 0, timer: null, hostSocketId: null, createdAt: Date.now() };
+      rooms.set(pin, room); attachHost(socket, room); await persist();
+      ack({ ok: true, pin, hostToken: room.hostToken, state: stateFor(room, { role: 'host' }) });
+    } catch (e) { ack({ ok: false, error: e.message || 'Не удалось загрузить оригинальную викторину.' }); }
   });
   onRequest('host:resume', async ({ pin, token } = {}, ack = () => {}) => {
     const room = getRoom(pin);
