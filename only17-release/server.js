@@ -22,6 +22,16 @@ let saveQueue = Promise.resolve();
 app.disable('x-powered-by');
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'only17', rooms: rooms.size, uptime: Math.round(process.uptime()) }));
 app.get('/api/config', (_req, res) => res.json({ title: 'ONLY 17', maxPlayers }));
+app.get('/api/quiz', async (_req, res) => {
+  try {
+    const imported = JSON.parse(await fs.readFile(path.join(root, 'data', 'quiz.json'), 'utf8'));
+    const quiz = normalizeQuiz(imported);
+    res.set('Cache-Control', 'no-store');
+    res.json(quiz);
+  } catch (error) {
+    res.status(404).json({ error: 'Оригинальная викторина пока недоступна.' });
+  }
+});
 app.get('/api/qr', async (req, res) => {
   const text = String(req.query.text || '').slice(0, 1500);
   if (!text || !/^https?:\/\//i.test(text)) return res.status(400).json({ error: 'Нужна полная ссылка для QR-кода.' });
@@ -40,7 +50,7 @@ const remaining = (room) => room.status === 'question' ? Math.max(0, room.endsAt
 function questionState(room, reveal, host) {
   const q = room.quiz.questions[room.questionIndex];
   if (!q) return null;
-  return { text: q.text, answers: q.answers, ...(reveal || host ? { correctIndex: q.correctIndex } : {}) };
+  return { text: q.text, answers: q.answers, ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}), ...(reveal || host ? { correctIndex: q.correctIndex } : {}) };
 }
 function stateFor(room, member) {
   const reveal = room.status === 'reveal' || room.status === 'finished';
