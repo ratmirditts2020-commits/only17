@@ -6,7 +6,6 @@ on:
     paths:
       - "scripts/import-kahoot.mjs"
       - ".github/workflows/import-kahoot.yml"
-      - "source.part*"
   workflow_dispatch:
 
 permissions:
@@ -25,16 +24,11 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Restore application source archive
-        shell: bash
+      - name: Verify application source
         run: |
-          set -euo pipefail
-          cat source.part1 source.part2a source.part2b source.part2c source.part3 source.part4 source.part5 \
-            | base64 --decode \
-            | tar -xz
           test -f only17-release/server.js
           test -f only17-release/public/index.html
-          echo "Application source restored."
+          test -f only17-release/data/quiz.json
 
       - name: Import the public Kahoot quiz
         env:
@@ -42,16 +36,16 @@ jobs:
           QUIZ_OUTPUT: only17-release/data/quiz.json
         run: node scripts/import-kahoot.mjs
 
-      - name: Commit application source and imported quiz
+      - name: Commit updated quiz
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add only17-release
+          git add only17-release/data/quiz.json
           if git diff --cached --quiet; then
-            echo "No source or quiz changes to commit."
+            echo "The imported quiz is already up to date."
           else
-            git commit -m "Import original Kahoot quiz and unpack app source"
+            git commit -m "Refresh imported Kahoot quiz"
             git push
           fi
