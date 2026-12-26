@@ -15,7 +15,7 @@ A self-hosted real-time quiz room inspired by the fast-paced classroom quiz form
 
 ## Quiz content
 
-The original Kahoot share page did not expose its quiz contents to the build environment. This repository intentionally does **not** invent or claim to contain those original questions. Upload an exported/converted JSON file in the host screen. The expected schema is:
+The original public Kahoot quiz **Only 17** has been imported into `data/quiz.json`: 22 playable questions with answer options and correct answers. Five non-question content slides (blocks 1, 7, 13, 20 and 24) were excluded from the answer sequence. The host screen loads this quiz automatically; custom JSON uploads are still supported.
 
 ```json
 {
