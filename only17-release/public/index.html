@@ -20,7 +20,7 @@
   <div class="hero-copy"><div class="eyebrow">Live quiz · Play together</div><h1 class="headline">THINK<br/><span>FAST.</span><br/>HAVE FUN.</h1><p class="intro">Одна комната, один общий таймер и соревнование в реальном времени. Подключайся с телефона по PIN-коду и играй вместе со всеми.</p><div class="pills"><span class="pill">01 — LIVE ROOMS</span><span class="pill">02 — QR JOIN</span><span class="pill">03 — LEADERBOARD</span></div></div>
   <div class="panel"><div class="tabs"><button class="tab active" id="tab-join">УЧАСТНИК</button><button class="tab" id="tab-host">ВЕДУЩИЙ</button></div>
     <div id="join-pane"><h2>Войти в игру</h2><p class="sub">Введи PIN-код, который показал ведущий.</p><form id="join-form"><div class="field-wrap"><label class="field-label" for="join-pin">Игровой PIN</label><input class="field" id="join-pin" inputmode="numeric" maxlength="6" placeholder="Например, 482193" required/></div><div class="field-wrap"><label class="field-label" for="join-name">Твоё имя</label><input class="field" id="join-name" maxlength="18" placeholder="Как тебя называть?" required/></div><button class="btn btn-primary" type="submit">ПРИСОЕДИНИТЬСЯ ↗</button></form><p class="tiny">Не нужен аккаунт или приложение. Открой ссылку на телефоне и введи PIN.</p></div>
-    <div id="host-pane" class="hidden"><h2>Создать комнату</h2><p class="sub">Загрузи свою викторину в формате JSON. После запуска появятся PIN и QR-код.</p><label class="upload"><input id="quiz-file" type="file" accept=".json,application/json"/><strong id="file-title">＋ Выбрать файл викторины</strong><span id="file-hint">JSON: title и массив questions с вариантами ответов и correctIndex.</span></label><div class="quiz-status" id="quiz-status">Викторина ещё не загружена.</div><button class="btn btn-primary" id="create-room" disabled style="margin-top:15px">СОЗДАТЬ ИГРУ ↗</button><div class="tiny">Шаблон файла можно скачать <a href="/quiz-template.json" style="color:var(--lime)">здесь</a>. Правильные ответы остаются на сервере и не раскрываются участникам до конца вопроса.</div></div>
+    <div id="host-pane" class="hidden"><h2>Создать комнату</h2><p class="sub">Оригинальная викторина ONLY 17 уже включена. При желании можно загрузить другую викторину в формате JSON.</p><label class="upload"><input id="quiz-file" type="file" accept=".json,application/json"/><strong id="file-title">＋ Выбрать файл викторины</strong><span id="file-hint">JSON: title и массив questions с вариантами ответов и correctIndex.</span></label><div class="quiz-status" id="quiz-status">Викторина ещё не загружена.</div><button class="btn btn-primary" id="create-room" disabled style="margin-top:15px">СОЗДАТЬ ИГРУ ↗</button><div class="tiny">Шаблон файла можно скачать <a href="/quiz-template.json" style="color:var(--lime)">здесь</a>. Правильные ответы остаются на сервере и не раскрываются участникам до конца вопроса.</div></div>
   </div></section><section id="stage" class="screen hidden"></section></main><footer class="footer"><span>ONLY 17 · MULTIPLAYER QUIZ</span><span>MADE TO PLAY TOGETHER</span></footer></div><div id="toast" class="toast"></div>
 <script>
 (() => {
@@ -84,6 +84,20 @@
   socket.on('game:state',s=>{if(!role){role=s.role;pin=s.pin}state=s;render()});
   socket.on('game:notice',toast);
   $('tab-join').onclick=()=>tab('join');$('tab-host').onclick=()=>tab('host');
+  async function loadDefaultQuiz(){
+    try{
+      const response=await fetch('/api/quiz',{cache:'no-store'});
+      if(!response.ok)return;
+      const parsed=await response.json();
+      if(!Array.isArray(parsed.questions)||!parsed.questions.length)return;
+      quiz=parsed;
+      $('file-title').textContent='✓ Оригинальная викторина ONLY 17';
+      $('file-hint').textContent=parsed.questions.length+' вопросов · Kahoot';
+      $('quiz-status').textContent='✓ Все оригинальные вопросы загружены. Викторина готова к запуску.';
+      $('create-room').disabled=false;
+    }catch(error){console.warn('Не удалось загрузить викторину по умолчанию:',error)}
+  }
+  loadDefaultQuiz();
   $('quiz-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.questions)||!parsed.questions.length)throw new Error('В файле нет вопросов.');for(const [i,q] of parsed.questions.entries()){const a=q.answers||[];if(!q.text||a.length<2||a.length>4||!Number.isInteger(Number(q.correctIndex))||Number(q.correctIndex)<0||Number(q.correctIndex)>=a.length)throw new Error('Проверьте вопрос №'+(i+1)+': текст, ответы и correctIndex.')}quiz=parsed;$('file-title').textContent=file.name;$('file-hint').textContent=(parsed.title||'Викторина')+' · '+parsed.questions.length+' вопросов';$('quiz-status').textContent='✓ Викторина загружена и готова к запуску.';$('create-room').disabled=false}catch(err){quiz=null;$('quiz-status').textContent='Ошибка: '+err.message;$('create-room').disabled=true}});
   $('create-room').onclick=async()=>{if(!quiz)return;const r=await emit('host:create',{quiz,title:quiz.title||'ONLY 17'});if(!r.ok)return toast(r.error);role='host';pin=r.pin;credential=r.hostToken;state=r.state;localStorage.setItem('only17.host',JSON.stringify({pin,token:credential}));lastQr='';render()};
   $('join-form').addEventListener('submit',async e=>{e.preventDefault();const p=$('join-pin').value.trim();const name=$('join-name').value.trim();const saved=JSON.parse(localStorage.getItem('only17.player')||'null');const r=await emit('player:join',{pin:p,name,token:saved?.pin===p?saved.token:null});if(!r.ok)return toast(r.error);role='player';pin=p;credential=r.token;state=r.state;localStorage.setItem('only17.player',JSON.stringify({pin,name,token:credential}));render()});
