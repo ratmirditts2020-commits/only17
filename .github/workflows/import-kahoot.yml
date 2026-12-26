@@ -1,0 +1,57 @@
+name: Import original Kahoot quiz
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/import-kahoot.mjs"
+      - ".github/workflows/import-kahoot.yml"
+      - "source.part*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: only17-kahoot-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Restore application source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat source.part1 source.part2a source.part2b source.part2c source.part3 source.part4 source.part5 \
+            | base64 --decode \
+            | tar -xz
+          test -f only17-release/server.js
+          test -f only17-release/public/index.html
+          echo "Application source restored."
+
+      - name: Import the public Kahoot quiz
+        env:
+          KAHOOT_QUIZ_ID: dbccd93f-48b6-4db1-b62a-5d43f16d4bf9
+          QUIZ_OUTPUT: only17-release/data/quiz.json
+        run: node scripts/import-kahoot.mjs
+
+      - name: Commit application source and imported quiz
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add only17-release
+          if git diff --cached --quiet; then
+            echo "No source or quiz changes to commit."
+          else
+            git commit -m "Import original Kahoot quiz and unpack app source"
+            git push
+          fi
