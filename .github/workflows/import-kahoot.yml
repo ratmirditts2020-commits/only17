@@ -30,6 +30,13 @@ jobs:
           test -f only17-release/public/index.html
           test -f only17-release/data/quiz.json
 
+      - name: Validate application syntax and tests
+        run: |
+          node --check only17-release/server.js
+          node --check only17-release/server-logic.js
+          cd only17-release
+          npm test
+
       - name: Import the public Kahoot quiz
         env:
           KAHOOT_QUIZ_ID: dbccd93f-48b6-4db1-b62a-5d43f16d4bf9
@@ -45,7 +52,16 @@ jobs:
           git add only17-release/data/quiz.json
           if git diff --cached --quiet; then
             echo "The imported quiz is already up to date."
-          else
-            git commit -m "Refresh imported Kahoot quiz"
-            git push
+            exit 0
           fi
+          git commit -m "Refresh imported Kahoot quiz"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Could not push updated quiz after three attempts."
+          exit 1
