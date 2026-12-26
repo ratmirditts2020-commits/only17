@@ -6,7 +6,7 @@ export function normalizeQuiz(input) {
     const answers = Array.isArray(q.answers) ? q.answers.map(a => String(a).trim().slice(0, 160)) : [];
     const correctIndex = Number(q.correctIndex);
     if (!text || answers.length < 2 || answers.length > 4 || answers.some(a => !a) || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= answers.length) throw new Error(`Проверьте вопрос №${i + 1}: нужны текст, 2–4 ответа и correctIndex.`);
-    const imageUrl = typeof q.imageUrl === 'string' && /^https?:\\/\\//i.test(q.imageUrl) ? q.imageUrl : null;
+    const imageUrl = typeof q.imageUrl === 'string' && (q.imageUrl.startsWith('https://') || q.imageUrl.startsWith('http://')) ? q.imageUrl : null;
     return { text, answers, correctIndex, timeLimit: Math.max(5, Math.min(90, Number(q.timeLimit) || 20)), ...(imageUrl ? { imageUrl } : {}) };
   });
   return { title: String(input.title || 'ONLY 17').trim().slice(0, 70) || 'ONLY 17', questions };
