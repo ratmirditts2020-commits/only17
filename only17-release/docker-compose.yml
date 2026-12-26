@@ -1,0 +1,16 @@
+services:
+  only17:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DATA_DIR: /data
+      MAX_PLAYERS: 100
+    ports:
+      - "8080:8080"
+    volumes:
+      - only17-data:/data
+    labels:
+      - "tlfpaas.route=web"
+volumes:
+  only17-data:

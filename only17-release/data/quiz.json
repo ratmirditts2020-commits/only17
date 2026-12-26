@@ -1,0 +1,303 @@
+{
+  "title": "only 17",
+  "source": {
+    "provider": "Kahoot",
+    "quizId": "dbccd93f-48b6-4db1-b62a-5d43f16d4bf9",
+    "shareUrl": "https://create.kahoot.it/share/only-17/dbccd93f-48b6-4db1-b62a-5d43f16d4bf9",
+    "importedAt": "2026-12-26T18:17:54.176Z",
+    "apiEndpoint": "https://create.kahoot.it/rest/kahoots/dbccd93f-48b6-4db1-b62a-5d43f16d4bf9/card/?includeKahoot=true"
+  },
+  "importSummary": {
+    "sourceBlocks": 27,
+    "importedQuestions": 22,
+    "skippedContentBlocks": [
+      1,
+      7,
+      13,
+      20,
+      24
+    ]
+  },
+  "questions": [
+    {
+      "text": "какой мой любимый цвет?",
+      "answers": [
+        "красный",
+        "синий",
+        "бежевый",
+        "фиолетовый"
+      ],
+      "correctIndex": 3,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 2
+    },
+    {
+      "text": "моё любимое блюдо?",
+      "answers": [
+        "суши",
+        "пицца",
+        "шашлык",
+        "донер"
+      ],
+      "correctIndex": 0,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 3
+    },
+    {
+      "text": "мой любимый напиток?",
+      "answers": [
+        "чай без сахара",
+        "кофе",
+        "грузинский лимонад",
+        "кока кола zero"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 4
+    },
+    {
+      "text": "какую страну я хотел бы посетить в первую очередь?",
+      "answers": [
+        "Великобритания",
+        "Франция",
+        "Япония",
+        "США"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 5
+    },
+    {
+      "text": "какой язык я бы хотел знать в совершенстве?",
+      "answers": [
+        "английский",
+        "немецкий",
+        "китайский",
+        "арабский"
+      ],
+      "correctIndex": 1,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 6
+    },
+    {
+      "text": "кем я хотел стать в детстве?",
+      "answers": [
+        "политиком",
+        "певцом",
+        "врачем",
+        "учителем"
+      ],
+      "correctIndex": 1,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 8
+    },
+    {
+      "text": "какую вещь я больше всего боялся                      в детстве?",
+      "answers": [
+        "темноту",
+        "оставаться один",
+        "высоту",
+        "ничего из перечисленного"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 9
+    },
+    {
+      "text": "был ли у меня в детстве домашний питомец?",
+      "answers": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 1,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 10
+    },
+    {
+      "text": "какой мультфильм я мог пересматривать бесконечно?",
+      "answers": [
+        "том и джерри",
+        "губка боб",
+        "тачки",
+        "маша и медведь"
+      ],
+      "correctIndex": 3,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 11
+    },
+    {
+      "text": "правда ли, что в детстве я уже интересовался политикой?",
+      "answers": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 0,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 12
+    },
+    {
+      "text": "если бы меня попросили провести урок вместо учителя, какой предмет я бы выбрал?",
+      "answers": [
+        "математика",
+        "физика",
+        "английский язык",
+        "история"
+      ],
+      "correctIndex": 3,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 14
+    },
+    {
+      "text": "какова вероятность, что меня можно встретить в школе после окончания уроков?",
+      "answers": [
+        "практически нулевая",
+        "иногда остаюсь",
+        "довольно часто",
+        "я практически живу в школе"
+      ],
+      "correctIndex": 0,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 15
+    },
+    {
+      "text": "какой школьный день я бы хотел пережить ещё раз?",
+      "answers": [
+        "первый день в школе",
+        "день какой-нибуль поездки на олимпиаду",
+        "последний день учебного года",
+        "день необычного мероприятия"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 16
+    },
+    {
+      "text": "хотел ли я когда-нибудь перевести в другую школу ?",
+      "answers": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 0,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 17
+    },
+    {
+      "text": "сколько школьных мероприятий я помогал организовывать?",
+      "answers": [
+        "ни одного",
+        "1-2",
+        "3-5",
+        "больше пяти"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 18
+    },
+    {
+      "text": "если бы мне предложили стать директором школы на один день, что я изменил бы первым?",
+      "answers": [
+        "расписание",
+        "систему оценивания",
+        "продолжительность уроков",
+        "отменил школьную форму"
+      ],
+      "correctIndex": 1,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 19
+    },
+    {
+      "text": "в какой стране я больше всего хотел бы пожить?",
+      "answers": [
+        "Германия",
+        "Великобритания",
+        "Швейцария",
+        "США"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 21
+    },
+    {
+      "text": "что для меня важнее при выборе будущей работы?",
+      "answers": [
+        "высокий доход",
+        "возможность влиять на происходящее",
+        "возможность занимать руководящую должность",
+        "стабильность"
+      ],
+      "correctIndex": 1,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 22
+    },
+    {
+      "text": "какой образ мне ближе в будущем?",
+      "answers": [
+        "большой город, активная карьера",
+        "спокойная жизнь за городом",
+        "постоянные путешествия",
+        "жизнь между несколькими странами"
+      ],
+      "correctIndex": 3,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 23
+    },
+    {
+      "text": "какой жанр музыки я предпочитаю?",
+      "answers": [
+        "поп",
+        "рэп",
+        "рок",
+        "электронная музыка"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 25
+    },
+    {
+      "text": "какой отдых я предпочту?",
+      "answers": [
+        "пляжный",
+        "активный",
+        "городской",
+        "экскурсионный"
+      ],
+      "correctIndex": 3,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 26
+    },
+    {
+      "text": "какой подарок меня больше порадует?",
+      "answers": [
+        "что-то дорогое и практичное",
+        "что-то необычное",
+        "что-то памятное, связанное с общими воспоминаниями",
+        "путешествие"
+      ],
+      "correctIndex": 2,
+      "scored": true,
+      "timeLimit": 20,
+      "sourceBlock": 27
+    }
+  ]
+}
