@@ -1,27 +1,49 @@
 # ONLY 17 — Multiplayer Quiz
 
-A live multiplayer quiz app with host and participant screens, PIN/QR joining, real-time Socket.IO synchronization, timed questions, server-side scoring, answer reveal and leaderboard.
+A live multiplayer quiz platform for the public Kahoot quiz **Only 17**.
 
-The application source is packed into the `source.part*` files. The root Dockerfile joins and decodes those chunks during image build, installs production dependencies and starts the Node.js server.
+## Imported quiz
 
-The original Kahoot questions are not included yet: the public share page did not expose the quiz data. The app supports importing a quiz JSON file from the host screen; see `DEPLOY.md` and the source README for the format.
+The original public Kahoot quiz has been imported into `only17-release/data/quiz.json`:
+
+- **22 playable questions** with their answer options and correct answers.
+- **5 non-question content slides** were identified and intentionally omitted from the answer sequence.
+- Original time limit: 20 seconds per question.
+- The quiz is loaded automatically on the host screen; there is no need to upload a JSON file manually.
+
+The source quiz is imported using `scripts/import-kahoot.mjs`. GitHub Actions can refresh the imported JSON from the public Kahoot card endpoint. The importer stops rather than silently omitting unsupported question formats.
+
+## Features
+
+- Host and participant screens, responsive for phones and desktop.
+- Six-digit PIN and generated QR code for joining.
+- Real-time synchronization over Socket.IO.
+- Server-side answer validation and scoring; answer keys are not sent to participants.
+- Timed questions, answer reveal, leaderboard and final podium.
+- Player reconnect and host resume.
+- Room snapshots stored in a persistent data directory.
+- Optional custom quiz upload in JSON format.
+
+## Run locally
+
+Requires Node.js 20+.
+
+```sh
+cd only17-release
+npm install
+npm start
+```
+
+Open `http://localhost:8080`. Health check: `http://localhost:8080/api/health`.
+
+Run tests with `npm test`.
 
 ## Deploy to TLFPAAS
 
-1. Connect this repository to your TLFPAAS project.
-2. Build using the root `Dockerfile` (or `docker-compose.yml` if using Compose).
-3. Expose port `8080` and attach a persistent volume mounted at `/data`.
-4. Set `PORT=8080`, `DATA_DIR=/data`, `MAX_PLAYERS=100`.
-5. Verify `/api/health` after deployment.
+Build from the root `Dockerfile`, expose port `8080`, and mount a persistent volume at `/data`. Set:
 
-The first release uses JSON snapshots in `/data/rooms.json`; no separate database is required for one app instance. Do not scale horizontally until shared persistence and Socket.IO pub/sub are configured.
+- `PORT=8080`
+- `DATA_DIR=/data`
+- `MAX_PLAYERS=100`
 
-## Inspect source locally
-
-```sh
-cat source.part1 source.part2a source.part2b source.part2c source.part3 source.part4 source.part5 | base64 -d | tar -xz
-cd only17-release
-npm install
-npm test
-npm start
-```
+Keep **one application instance** for this release. The room map and Socket.IO pub/sub are in-process; horizontal scaling requires shared persistence and a Socket.IO Redis adapter (or equivalent).
