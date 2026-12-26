@@ -1,10 +1,10 @@
 # ONLY 17 — TLFPAAS deployment
 
-The repository contains the deployable multiplayer quiz source, packed as seven base64 chunks: `source.part1`, `source.part2a`, `source.part2b`, `source.part2c`, `source.part3`, `source.part4`, and `source.part5`. The root Dockerfile joins and decodes these chunks during image build, then installs production dependencies and launches the app.
+The repository contains the complete application source in `only17-release/`. The root Dockerfile builds directly from that folder.
 
 ## TLFPAAS settings
 
-- Build: root `Dockerfile` (or `docker-compose.yml` if deploying via Compose)
+- Build: root `Dockerfile`
 - App port: `8080`
 - Environment: `PORT=8080`, `DATA_DIR=/data`, `MAX_PLAYERS=100`
 - Persistent volume: mount at `/data`
@@ -12,20 +12,20 @@ The repository contains the deployable multiplayer quiz source, packed as seven 
 
 Health check: `/api/health`.
 
-The app persists room snapshots to `/data/rooms.json`; PostgreSQL is not needed for a single instance. Multiple instances require shared storage plus a Socket.IO Redis adapter or equivalent shared pub/sub.
+The game saves room snapshots to `/data/rooms.json`; no separate database is required for a single instance. Multiple instances require shared storage plus a Socket.IO Redis adapter or equivalent shared pub/sub.
 
-## Quiz questions
+## Imported Kahoot quiz
 
-The linked public Kahoot page did not expose the question payload to the available retrieval tools. No original questions have been fabricated or imported. Once you export the quiz or provide the question text, answer options, and correct choices, import a JSON file from the host screen. The expected schema is documented in `only17-release/README.md` inside the source archive, and a template is included at `/quiz-template.json` after deployment.
+The original public Kahoot quiz is stored at `only17-release/data/quiz.json`: 22 playable questions, with 5 non-question content slides omitted. The host screen loads this quiz automatically. Correct answers remain on the server and are not exposed through the public quiz-summary endpoint.
 
-## Local use
+The importer is `scripts/import-kahoot.mjs`; the GitHub Actions workflow is `.github/workflows/import-kahoot.yml`. The workflow reports an error instead of silently importing only part of a quiz if it encounters an unsupported question type.
 
-To inspect the source archive, concatenate the chunks, decode, and unpack:
+## Deploy
 
-```sh
-cat source.part1 source.part2a source.part2b source.part2c source.part3 source.part4 source.part5 | base64 -d | tar -xz
-cd only17-release
-npm install
-npm test
-npm start
-```
+1. Connect this repository in TLFPAAS.
+2. Select Dockerfile build from the repository root.
+3. Expose port 8080 and attach a persistent volume at /data.
+4. Deploy and check `/api/health`.
+5. Open the public URL, select **Ведущий**, and create the room. Participants join by QR code or PIN.
+
+Do not commit credentials or `.env` files.
